@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: market
+      POSTGRES_USER: etl
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-etl-local-only}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U etl -d market"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  etl:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://etl:${POSTGRES_PASSWORD:-etl-local-only}@postgres:5432/market
+      FRED_API_KEY: ${FRED_API_KEY:-}
+      ALPHA_VANTAGE_API_KEY: ${ALPHA_VANTAGE_API_KEY:-}
+      HISTORY_START: ${HISTORY_START:-2015-01-01}
+      SCHEDULE_CRON: ${SCHEDULE_CRON:-30 18 * * mon-fri}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  dashboard:
+    build: .
+    command: ["streamlit", "run", "dashboard/app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    environment:
+      DATABASE_URL: postgresql://etl:${POSTGRES_PASSWORD:-etl-local-only}@postgres:5432/market
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
