@@ -44,9 +44,7 @@ def test_trailing_returns_use_the_right_lookback_and_nan_when_short():
 
 
 def test_year_to_date_return_uses_the_last_close_of_the_prior_year():
-    wide = pd.DataFrame(
-        {"A": [100.0, 110.0, 121.0]}, index=pd.to_datetime(["2025-12-26", "2026-01-02", "2026-01-09"])
-    )
+    wide = pd.DataFrame({"A": [100.0, 110.0, 121.0]}, index=pd.to_datetime(["2025-12-26", "2026-01-02", "2026-01-09"]))
     assert analytics.year_to_date_return(wide)["A"] == pytest.approx(0.21)
     assert np.isnan(analytics.year_to_date_return(wide.iloc[1:])["A"])
 
