@@ -36,7 +36,6 @@ def build_sources(settings: Settings, session: requests.Session, today: date):
 def run_once(settings: Settings) -> RunSummary | None:
     today = date.today()
     with requests.Session() as session, db.connect(settings.database_url) as conn:
-        session.headers["User-Agent"] = "market-etl/1.0"
         db.apply_schema(conn)
         fred, prices = build_sources(settings, session, today)
         return run_pipeline(conn, settings, fred, prices, today)

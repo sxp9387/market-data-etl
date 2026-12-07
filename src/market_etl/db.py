@@ -39,7 +39,7 @@ def apply_schema(conn: psycopg.Connection) -> None:
             INSERT INTO equity_symbols (symbol, name, is_benchmark) VALUES (%s, %s, %s)
             ON CONFLICT (symbol) DO UPDATE SET name = EXCLUDED.name, is_benchmark = EXCLUDED.is_benchmark
             """,
-            [*((s, n, False) for s, n in SECTOR_ETFS.items()), (BENCHMARK, "S&P 500 (SPY)", True)],
+            [*((s, n, False) for s, n in SECTOR_ETFS.items()), (BENCHMARK, "S&P 500", True)],
         )
     conn.commit()
 
